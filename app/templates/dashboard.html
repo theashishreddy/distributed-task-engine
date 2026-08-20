@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskPulse — Distributed Asynchronous Task Engine</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">⚡</div>
+                <div class="brand-text">
+                    <h2>TASKPULSE</h2>
+                    <span>DISTRIBUTED ENGINE</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#dashboard" class="nav-item active">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/docs" target="_blank" class="nav-item">
+                    <span class="nav-icon">📖</span>
+                    <span>API Swagger Docs</span>
+                </a>
+                <a href="/redoc" target="_blank" class="nav-item">
+                    <span class="nav-icon">📑</span>
+                    <span>ReDoc Reference</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="system-status-indicator">
+                    <span class="status-dot pulsing"></span>
+                    <div class="status-info">
+                        <span class="status-title" id="sidebar-engine-mode">LOCAL ASYNC</span>
+                        <span class="status-subtitle" id="sidebar-status">ONLINE (HEALTHY)</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1>Cluster Dashboard</h1>
+                    <p class="subtitle">Real-time distributed background worker and task queue monitoring</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="openTaskModal()">
+                        <span class="btn-icon">➕</span> Enqueue Task
+                    </button>
+                    <button class="btn btn-secondary" onclick="triggerSampleBatch()">
+                        <span class="btn-icon">🚀</span> Launch Batch Demo
+                    </button>
+                </div>
+            </header>
+
+            <!-- Metrics KPI Grid -->
+            <section class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-title">Active Workers</span>
+                        <span class="badge badge-success">Online</span>
+                    </div>
+                    <div class="metric-value-wrapper">
+                        <h3 class="metric-value" id="metric-workers">4</h3>
+                        <span class="metric-unit">Threads/Nodes</span>
+                    </div>
+                    <div class="metric-footer">
+                        <span class="subtext">Engine: <b id="metric-mode">IN_PROCESS</b></span>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-title">Queue Depth</span>
+                        <span class="badge badge-primary" id="metric-queue-badge">0 Pending</span>
+                    </div>
+                    <div class="metric-value-wrapper">
+                        <h3 class="metric-value" id="metric-queue">0</h3>
+                        <span class="metric-unit">Jobs</span>
+                    </div>
+                    <div class="metric-footer">
+                        <span class="subtext">Non-blocking async ingestion</span>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-title">Success Rate</span>
+                        <span class="badge badge-success" id="metric-health-badge">Optimal</span>
+                    </div>
+                    <div class="metric-value-wrapper">
+                        <h3 class="metric-value" id="metric-success-rate">100.0%</h3>
+                        <span class="metric-unit" id="metric-total-tasks">0 Total</span>
+                    </div>
+                    <div class="metric-footer">
+                        <span class="subtext">Automated retry on failure</span>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-title">Avg Execution Time</span>
+                        <span class="badge badge-neutral">Latency</span>
+                    </div>
+                    <div class="metric-value-wrapper">
+                        <h3 class="metric-value" id="metric-avg-time">0.0s</h3>
+                        <span class="metric-unit">Per Job</span>
+                    </div>
+                    <div class="metric-footer">
+                        <span class="subtext">Storage: <b id="metric-storage">LOCAL</b></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Live Task Monitoring Table -->
+            <section class="table-section">
+                <div class="table-header-row">
+                    <div class="table-title-group">
+                        <h2>Live Task Execution Stream</h2>
+                        <span class="live-tag"><span class="pulse-point"></span> WebSocket Stream</span>
+                    </div>
+                    <div class="table-controls">
+                        <select id="filter-type" onchange="filterTasks()" class="form-select">
+                            <option value="">All Types</option>
+                            <option value="PDF_REPORT">PDF Reports</option>
+                            <option value="CSV_PROCESSING">CSV Analytics</option>
+                            <option value="IMAGE_OPTIMIZATION">Image Optimizer</option>
+                        </select>
+                        <select id="filter-status" onchange="filterTasks()" class="form-select">
+                            <option value="">All Statuses</option>
+                            <option value="PROCESSING">Processing</option>
+                            <option value="COMPLETED">Completed</option>
+                            <option value="QUEUED">Queued</option>
+                            <option value="FAILED">Failed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="task-table">
+                        <thead>
+                            <tr>
+                                <th>Task ID</th>
+                                <th>Task Name & Type</th>
+                                <th>Status</th>
+                                <th>Progress</th>
+                                <th>Duration</th>
+                                <th>Submitted At</th>
+                                <th style="text-align: right;">Artifacts / Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="task-tbody">
+                            <tr>
+                                <td colspan="7" class="empty-state">
+                                    <div class="empty-content">
+                                        <span class="empty-icon">⏳</span>
+                                        <p>Connecting to distributed task stream...</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Task Submission Modal -->
+    <div class="modal-overlay" id="task-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Submit Background Task</h3>
+                <button class="modal-close" onclick="closeTaskModal()">&times;</button>
+            </div>
+            <form id="task-submit-form" onsubmit="handleTaskSubmit(event)">
+                <div class="form-group">
+                    <label>Task Type</label>
+                    <select id="modal-task-type" class="form-control" onchange="updatePayloadTemplate()">
+                        <option value="PDF_REPORT">Financial & Sales Audit PDF (Matplotlib + ReportLab)</option>
+                        <option value="CSV_PROCESSING">High-Volume CSV Data Pipeline & Z-Score Analysis</option>
+                        <option value="IMAGE_OPTIMIZATION">Batch Image Compression & Watermarking (Pillow)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Task Name</label>
+                    <input type="text" id="modal-task-name" class="form-control" value="Q3 Regional Audit Report" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Parameters (JSON Payload)</label>
+                    <textarea id="modal-payload-json" class="form-control font-mono" rows="6"></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeTaskModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-submit-task">Enqueue Task (202 Accepted)</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
