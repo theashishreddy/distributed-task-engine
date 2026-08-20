@@ -115,10 +115,3 @@ pytest tests/ -v
 
 ---
 
-## 💼 SDE Resume Bullet Point
-
-> **Distributed Asynchronous Task & Report Processing Engine** | *Python, FastAPI, Celery, Redis, PostgreSQL, AWS S3, Docker, WebSockets*
-> * Architected an asynchronous task processing engine using **FastAPI** and **Celery** to offload heavy PDF report generation and CSV data transformations from the main HTTP thread, reducing API latency to $<30\text{ ms}$.
-> * Integrated **Redis** as a distributed message broker and task result backend, supporting horizontal worker scaling, exponential backoff retries, and dynamic task cancellation.
-> * Implemented pluggable storage abstractions with **AWS S3 pre-signed URLs** for secure file delivery and created a real-time **WebSockets** monitoring dashboard streaming cluster health and live progress ($0\% \rightarrow 100\%$).
-> * Containerized multi-service architecture using **Docker Compose** and authored an automated testing suite in **pytest** achieving high coverage.
